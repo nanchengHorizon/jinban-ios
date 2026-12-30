@@ -69,7 +69,7 @@ extension PeerSync: MCNearbyServiceBrowserDelegate {
         }
     }
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
-        Task { @MainActor in self.requested.remove(peerID) }
+        Task { @MainActor in _ = self.requested.remove(peerID) }
     }
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, didNotStartBrowsingForPeers error: Error) {
         Task { @MainActor in self.onStatus?("无法寻找设备：请在系统设置允许局域网访问。") }

@@ -63,7 +63,7 @@ struct UserNotice: Identifiable { let id = UUID(); let title: String; let messag
                 if ready { self?.startNetworkIfNeeded() } else { self?.stopNetwork(); self?.networkStatus = "等待 Wi-Fi；已完结订单保留在本机" }
             }
         }
-        network.start(queue: DispatchQueue(label: "app.jinban.network-path"))
+        if !DiskStore.isUITesting { network.start(queue: DispatchQueue(label: "app.jinban.network-path")) }
     }
     func report(_ error: Error) { notice = UserNotice(title: "操作未完成", message: error.localizedDescription) }
     func inform(_ title: String, _ message: String) { notice = UserNotice(title: title, message: message) }
@@ -361,7 +361,9 @@ struct UserNotice: Identifiable { let id = UUID(); let title: String; let messag
         if requestPermission {
             do { _ = try await center.requestAuthorization(options: [.alert, .sound]) } catch { report(error); return }
         }
-        let authorization = await center.notificationSettings().authorizationStatus
+        let authorization: UNAuthorizationStatus = await withCheckedContinuation { continuation in
+            center.getNotificationSettings { settings in continuation.resume(returning: settings.authorizationStatus) }
+        }
         guard authorization == .authorized || authorization == .provisional else { return }
         for store in state.stores {
             let content = UNMutableNotificationContent()

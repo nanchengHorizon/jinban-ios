@@ -48,10 +48,10 @@ xcrun simctl list devices available
 # 将下面占位值换为上一条命令列出的 iPhone 模拟器 UDID。
 xcodebuild test -project Jinban.xcodeproj -scheme Jinban \
   -destination 'platform=iOS Simulator,id=<SIMULATOR_UDID>' \
-  -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+  -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
 ```
 
-`.github/workflows/validate-ios.yml` 是 GitHub Actions 格式，仅提供手动触发入口。放在 Gitee 中不会自动获得 macOS 编译环境。源码如另行同步至 GitHub，仍需确认 Actions 权限与运行额度后再触发。
+`.github/workflows/validate-ios.yml` 提供 GitHub Actions 的手动 Mac 验证入口，使用标准 Intel Mac 运行器，分开执行编译、模拟器启动与界面测试。模拟器使用临时签名以便正常访问 Keychain，不需要 Apple 开发证书；禁止关闭签名后把钥匙串错误误判为业务数据损坏。另有 `validate-core.yml` 在 Ubuntu 上独立检查业务规则。Gitee 用于存放源码，不会执行这些 GitHub 工作流。
 
 真机签名需在 Xcode 中选择自己的开发团队，并把占位 Bundle ID `com.example.jinban` 改为团队可用的唯一标识。仓库不含开发证书、描述文件、Apple 登录信息或签名密钥。当前没有签名发布或 TestFlight 流程。
 

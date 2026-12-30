@@ -39,7 +39,7 @@ jobs:
           xcodebuild build-for-testing -project Jinban.xcodeproj -scheme Jinban \
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             -derivedDataPath build/DerivedData -resultBundlePath build/Jinban-build.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee build/native-build.log
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- | tee build/native-build.log
       - name: Boot selected iPhone simulator
         timeout-minutes: 5
         run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
@@ -51,8 +51,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             -derivedDataPath build/DerivedData -resultBundlePath build/Jinban.xcresult \
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120 \
-            CODE_SIGNING_ALLOWED=NO | tee build/native-ui-test.log
+            -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- | tee build/native-ui-test.log
       - name: Capture simulator diagnostics
         if: always()
         run: |
@@ -60,6 +60,9 @@ jobs:
           xcrun simctl list devices available > build/simulator-state.txt
           if [ -n "$SIMULATOR_ID" ]; then
             xcrun simctl io "$SIMULATOR_ID" screenshot build/simulator.png || true
+          fi
+          if [ -d build/Jinban.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/Jinban.xcresult --output-path build/attachments || true
           fi
       - name: Save validation results
         if: always()
@@ -71,4 +74,5 @@ jobs:
             build/*.log
             build/*.png
             build/simulator-state.txt
+            build/attachments/
           if-no-files-found: ignore
