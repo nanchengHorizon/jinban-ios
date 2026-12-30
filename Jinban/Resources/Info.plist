@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleDisplayName</key><string>金伴</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>LSRequiresIPhoneOS</key><true/>
+    <key>UILaunchScreen</key><dict/>
+    <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+    <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+    <key>NSLocalNetworkUsageDescription</key><string>查找并连接已配对的本店手机，仅同步已完结订单和店铺规则。</string>
+    <key>NSBonjourServices</key><array><string>_jinban-sync._tcp</string></array>
+    <key>NSCameraUsageDescription</key><string>扫描店长当面分享的店铺邀请二维码。</string>
+    <key>NSFaceIDUsageDescription</key><string>解锁本机客户资料、报价和订单。</string>
+    <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>app.jinban.invite</string><key>CFBundleURLSchemes</key><array><string>jinban</string></array></dict></array>
+    <key>CFBundleDocumentTypes</key><array>
+        <dict><key>CFBundleTypeName</key><string>金伴店铺邀请</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>app.jinban.invitation</string></array></dict>
+        <dict><key>CFBundleTypeName</key><string>金伴加密备份</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>app.jinban.backup</string></array></dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key><array>
+        <dict><key>UTTypeIdentifier</key><string>app.jinban.invitation</string><key>UTTypeDescription</key><string>金伴店铺邀请</string><key>UTTypeConformsTo</key><array><string>public.json</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>jinbaninvite</string></array></dict></dict>
+        <dict><key>UTTypeIdentifier</key><string>app.jinban.backup</string><key>UTTypeDescription</key><string>金伴加密备份</string><key>UTTypeConformsTo</key><array><string>public.data</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>jinbanbackup</string></array></dict></dict>
+    </array>
+</dict></plist>

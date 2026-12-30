@@ -1,0 +1,45 @@
+name: Validate native iOS app
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-validation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Validate source structure
+        run: python3 scripts/validate_source.py
+      - name: Run domain tests
+        working-directory: Packages/JinbanCore
+        run: swift test
+      - name: Select an available iPhone simulator
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          devices=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','--json']))['devices']
+          candidates=[d for runtime,values in devices.items() if 'iOS' in runtime for d in values if d.get('isAvailable') and 'iPhone' in d['name']]
+          if not candidates: raise SystemExit('No available iPhone simulator in this runner')
+          with open(os.environ['GITHUB_ENV'],'a') as out: out.write('SIMULATOR_ID='+candidates[0]['udid']+'\n')
+          PY
+      - name: Build and run native UI smoke test
+        run: |
+          xcodebuild test -project Jinban.xcodeproj -scheme Jinban \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData -resultBundlePath build/Jinban.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Save validation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jinban-validation-results
+          path: build/Jinban.xcresult
+          if-no-files-found: ignore
